@@ -124,9 +124,15 @@ html.ef .VPDoc .content {
   padding: 0 0 0 var(--ef-gutter);
 }
 
+/* doc-before 插槽（正文页头）在 <main> 之外，上留白要给到 content-container，
+   main 自己不再重复加，否则页头会被命令栏压住 */
+html.ef .VPDoc .content-container {
+  padding-top: 36px;
+}
+
 html.ef .VPDoc .main {
   max-width: none;
-  padding: 36px 0 96px;
+  padding: 0 0 96px;
 }
 
 html.ef .VPContent {
@@ -510,11 +516,13 @@ html.ef .vp-doc .header-anchor {
 
 .ef-aside__no {
   flex: none;
+  min-width: 2ch;
   font-family: var(--ef-font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--ef-ink-3);
+  letter-spacing: 0.02em;
+  color: var(--ef-ink-2);
 }
 
 .ef-aside__item.is-sub {
