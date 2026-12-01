@@ -343,3 +343,33 @@ html.ef .ef-bar__search .DocSearch-Button-Key {
     display: flex;
   }
 }
+
+/* 窄屏（≤480）：压缩品牌与间距，保证「搜索 / 配色 / 开关 / 菜单」四个入口都放得下 */
+@media (max-width: 480px) {
+  .ef-bar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .ef-bar__brand {
+    gap: 8px;
+  }
+
+  .ef-bar__mark {
+    font-size: 19px;
+    padding-bottom: 2px;
+  }
+
+  .ef-bar__en {
+    display: none;
+  }
+
+  .ef-bar__zh {
+    margin-top: 0;
+    font-size: 12px;
+  }
+
+  .ef-bar__tools {
+    gap: 6px;
+  }
+}
