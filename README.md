@@ -115,3 +115,63 @@ npm run docs:preview
   权重很高，直接覆盖很费劲 —— 优先改上游 CSS 变量，其次才考虑提权。
 - 从 GitHub 收录的文档依赖「GitHub 兼容」的标题 slug（`config.mts` 的
   `markdown.anchor.slugify`），保证原文自带目录的锚点有效。
+
+## 终末地主题（第三套外观）
+
+全站有**三**种外观：浅色、深色（VitePress 原生两态）与「终末地风格」。
+导航栏右侧、深色模式开关旁边的 `ENDFIELD / 终末地` 按钮负责切换，选择记在
+`localStorage` 的 `ef-mode`（`1` 表示开启）。
+
+**它不是换色，而是另一套外壳与版式**：
+
+| 区域 | 默认主题 | 终末地主题 |
+| --- | --- | --- |
+| 顶部 | VPNav（浅/深两套配色） | `ef/EfBar.vue` 深色命令栏：字标 + 栏目下拉 + 搜索 + 开关 |
+| 左栏 | 侧边栏文字列表 | `ef/EfRail.vue` 编号导航（01…），当前项是黄块切角 |
+| 正文页头 | markdown 的 H1 | `ef/EfDocHead.vue`：`// 栏目` 眉标 + 编号 + 标题 + 字段 + 三色条 |
+| 右栏 | VitePress 目录 | `ef/EfAside.vue` 编号目录（DOM 扫描 h2/h3）+ 更新日期 |
+| 翻页 | VPDocFooter | `ef/EfPager.vue` 记录行（PREV / NEXT） |
+| 首页 | VPHero + VPFeatures | `ef/EfHome.vue` 整版（双行字标 + 判题机画框 + 记录行链接） |
+| 页脚 | VPFooter | `ef/EfFoot.vue` 细线两行 |
+
+### 为什么复用 VitePress 的正文 DOM
+
+VitePress 客户端用的是 **lean 构建**：markdown 正文是服务端渲染好的静态节点，
+客户端不会重新生成。如果另起一棵布局树在客户端渲染 `<Content />`，正文会是空的。
+所以终末地主题**保留 VPDoc 里的正文**，只把外壳（导航 / 左栏 / 页头 / 目录 / 翻页 /
+页脚 / 首页）换成自己的组件 —— 正文、代码高亮、图片放大、搜索索引全部照旧。
+
+### 文件与约定
+
+```
+theme/ef/
+├── use-ef-mode.ts       # 第三态开关：html.ef + localStorage + 与 dark 互斥
+├── use-ef-nav.ts        # 栏目派生（左栏编号 / 当前项 / 翻页），源自 navGroups
+├── use-ef-headings.ts   # 本页小节：扫描 DOM 的 h2/h3（与默认目录同源）
+├── EfModeButton.vue     # 导航里的切换按钮（浅/深色下也是这套皮肤）
+├── EfBar.vue            # 顶栏
+├── EfRail.vue           # 左栏编号导航
+├── EfAside.vue          # 右栏目录
+├── EfDocHead.vue        # 正文页头
+├── EfPager.vue          # 翻页
+├── EfHome.vue           # 首页整版
+└── EfFoot.vue           # 页脚
+theme/styles/endfield/
+├── tokens.css    # 终末地令牌 + VitePress 变量桥接（只在 html.ef 下）
+├── base.css      # 底色 / 字体 / 眉标 / 字段 / 按钮 / 三色条 / 焦点
+├── bar.css       # 命令栏与下拉、窄屏抽屉
+├── shell.css     # 三列骨架、正文排版、目录、翻页、页脚、响应式
+├── home.css      # 首页版式
+├── doc.css       # 内容页自定义块（资源清单 / 荣誉 / 纳新 / 时间轴 / 判题机）
+├── motion.css    # 入场动效（短、硬、一次性）
+└── switch.css    # 切换按钮本身（不限定 html.ef，浅/深色下也要可见）
+```
+
+- **首屏不闪烁**：`config.mts` 的 head 里有一段内联脚本，渲染前读 `ef-mode` 并给
+  `<html>` 加 `ef` 类（配色立即正确）；「隐藏默认外壳」等布局挂载后再加 `ef-ready`，
+  避免加载期出现空白。
+- 强调色只有一个（`--ef-signal: #FFFA00`），只用于「当前位置 / 可点击 / 需留意」，且只做填充；
+  浅色底上不用它当字色或线色。红色只留给删除。
+- 字体：`Saira`（可变字重/字宽，SIL OFL）自托管在 `docs/public/fonts/`，中文用系统中黑；
+  许可证随字体放在同一目录。
+- 动效全部可被 `prefers-reduced-motion` 关闭；不做滚动驱动动画。

@@ -57,6 +57,16 @@ export default defineConfig({
   cleanUrls: true,
 
   head: [
+    /**
+     * 终末地主题：首屏渲染前就把 html.ef 加上，避免「先闪一下默认主题再切换」。
+     * 纯内联、不依赖框架；localStorage 不可用时静默失败（退回默认主题）。
+     * 1.5s 内若布局没挂载成功（JS 异常等），加 ef-boot-failed 兜底显示默认布局。
+     */
+    [
+      'script',
+      {},
+      `(function(){try{if(localStorage.getItem('ef-mode')==='1'){document.documentElement.classList.add('ef');setTimeout(function(){if(!document.documentElement.classList.contains('ef-ready')){document.documentElement.classList.add('ef-boot-failed')}},1500)}}catch(e){}})();`
+    ],
     ['link', { rel: 'icon', type: 'image/png', href: `${base}icpc-mark.png` }],
     // 首页改为浅色纸张底，主题色跟随浅色模式（深色模式由阅读器自行处理）
     ['meta', { name: 'theme-color', content: '#ffffff' }],

@@ -1,30 +1,45 @@
 <script setup lang="ts">
 /**
- * 自定义 Layout：把首页的四个分区注入 VitePress 默认主题的插槽。
+ * 布局入口：一套 VitePress 骨架 + 两套外壳。
  *
- * 插槽分工（与 docs/index.md、theme/style.css 的三方约定）：
- *   1. home-hero-info-before   状态胶囊（608 / Algorithm Training Team）
- *   2. home-hero-actions-after 终端风格快捷路径（./guide 等）
- *   3. home-hero-image         右侧「判题机」面板（编辑器打字 + 提交 → AC），替代默认的 hero 图片。
- *      注意：frontmatter 里刻意不写 hero.image —— VPHero 会检查本插槽是否
- *      存在（provide('hero-image-slot-exists')），存在即启用 has-image 双栏布局。
- *   4. home-features-after     快速链接 / CTA（HomeSections）
+ * 为什么不是两个平行布局？
+ *   VitePress 客户端用的是 lean 构建 —— markdown 正文是服务端渲染好的静态节点，
+ *   客户端不会再生成。如果在客户端另起一棵布局树去渲染 <Content />，正文会是空的。
+ *   所以正文必须留在原来的 VPDoc 里，终末地主题替换的是「外壳」：
+ *     命令栏 / 左栏编号导航 / 正文页头 / 右栏目录 / 翻页 / 页脚 / 首页版式。
  *
- * 行为逻辑收敛在 composables/：
- *   · useReadingProgress —— 内容页顶部阅读进度条（首页由 CSS 隐藏）
- *   · useMouseFX         —— 点击涟漪 / 卡片聚光灯 / 磁吸按钮
- *
- * 文档内图片点击放大（vitepress-plugin-image-viewer）只作用于 .vp-doc，
- * 与首页自定义区块互不影响；VitePress 的 theme.setup 已废弃，须在包裹的
- * Layout 组件里调用。
+ * 插槽分工
+ *   公共
+ *     layout-top            进度条（默认主题）
+ *     layout-bottom         终末地页脚
+ *   终末地（efEnabled）
+ *     layout-top            EfBar        顶部命令栏（固定，替代 VPNav）
+ *     home-hero-before      EfHome       首页整版（隐藏默认 VPHero / VPFeatures）
+ *     sidebar-nav-before    EfRail       左栏编号导航（隐藏默认条目列表）
+ *     aside-outline-before  EfAside      右栏目录（隐藏默认 outline）
+ *     doc-before            EfDocHead    正文页头（隐藏正文里的 H1）
+ *     doc-after             EfPager      翻页（隐藏默认 VPDocFooter）
+ *   默认主题（light / dark）
+ *     home-hero-info-before / home-hero-actions-after / home-hero-image / home-features-after
+ *     nav-bar-content-after 终末地主题开关
  */
 import DefaultTheme from 'vitepress/theme'
+import { onMounted, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import imageViewer from 'vitepress-plugin-image-viewer'
 import HomeJudge from './components/HomeJudge.vue'
 import HomeSections from './components/HomeSections.vue'
+import EfBar from './ef/EfBar.vue'
+import EfHome from './ef/EfHome.vue'
+import EfRail from './ef/EfRail.vue'
+import EfAside from './ef/EfAside.vue'
+import EfDocHead from './ef/EfDocHead.vue'
+import EfPager from './ef/EfPager.vue'
+import EfFoot from './ef/EfFoot.vue'
+import EfModeButton from './ef/EfModeButton.vue'
 import { useReadingProgress } from './composables/use-reading-progress'
 import { useMouseFX } from './composables/use-mouse-fx'
+import { useEfMode } from './ef/use-ef-mode'
 
 const { Layout } = DefaultTheme
 const route = useRoute()
@@ -34,6 +49,21 @@ imageViewer(route)
 const progress = useReadingProgress()
 
 useMouseFX(() => route.path)
+
+const { enabled: efEnabled } = useEfMode()
+
+/**
+ * 「隐藏默认外壳」等挂载后再生效：
+ * 加载期间保持默认外壳（配色已是终末地），挂载后换成命令栏 / 编号导航等，
+ * 避免首屏出现空白区域。运行时切换同样适用。
+ */
+watch(efEnabled, (on) => {
+  document.documentElement.classList.toggle('ef-ready', !!on)
+}, { immediate: false })
+
+onMounted(() => {
+  if (efEnabled.value) document.documentElement.classList.add('ef-ready')
+})
 
 /** Hero 按钮下方的快捷路径，刻意保持「终端路径」的形态 */
 const quickPaths = [
@@ -46,16 +76,46 @@ const quickPaths = [
 
 <template>
   <Layout>
-    <!-- 0 · 阅读进度条（内容页显示，首页由 CSS 隐藏） -->
+    <!-- 顶部：终末地命令栏 / 默认主题阅读进度条 -->
     <template #layout-top>
-      <div class="hm-progress" aria-hidden="true">
+      <EfBar v-if="efEnabled" />
+      <div v-else class="hm-progress" aria-hidden="true">
         <span :style="{ transform: `scaleX(${progress})` }" />
       </div>
     </template>
 
-    <!-- 1 · 状态胶囊 -->
+    <!-- 首页：终末地整版 -->
+    <template #home-hero-before>
+      <EfHome v-if="efEnabled" />
+    </template>
+
+    <!-- 左栏：终末地编号导航 -->
+    <template #sidebar-nav-before>
+      <EfRail v-if="efEnabled" />
+    </template>
+
+    <!-- 右栏：终末地目录 -->
+    <template #aside-outline-before>
+      <EfAside v-if="efEnabled" />
+    </template>
+
+    <!-- 正文页头 / 翻页 -->
+    <template #doc-before>
+      <EfDocHead v-if="efEnabled" />
+    </template>
+
+    <template #doc-after>
+      <EfPager v-if="efEnabled" />
+    </template>
+
+    <!-- 页脚 -->
+    <template #layout-bottom>
+      <EfFoot v-if="efEnabled" />
+    </template>
+
+    <!-- 默认主题首页：状态胶囊 -->
     <template #home-hero-info-before>
-      <p class="hm-status">
+      <p v-if="!efEnabled" class="hm-status">
         <span class="hm-status__dot" aria-hidden="true" />
         <span class="hm-status__id">608</span>
         <span class="hm-status__sep" aria-hidden="true">/</span>
@@ -63,9 +123,9 @@ const quickPaths = [
       </p>
     </template>
 
-    <!-- 2 · 快捷路径 -->
+    <!-- 默认主题首页：快捷路径 -->
     <template #home-hero-actions-after>
-      <nav class="hm-paths" aria-label="快捷入口">
+      <nav v-if="!efEnabled" class="hm-paths" aria-label="快捷入口">
         <a
           v-for="item in quickPaths"
           :key="item.link"
@@ -80,14 +140,19 @@ const quickPaths = [
       </nav>
     </template>
 
-    <!-- 3 · 判题机面板 -->
+    <!-- 默认主题首页：判题机面板 -->
     <template #home-hero-image>
-      <HomeJudge />
+      <HomeJudge v-if="!efEnabled" />
     </template>
 
-    <!-- 4 · 首页主体分区 -->
+    <!-- 默认主题首页：快速链接 / CTA -->
     <template #home-features-after>
-      <HomeSections />
+      <HomeSections v-if="!efEnabled" />
+    </template>
+
+    <!-- 终末地主题开关：紧邻明暗切换 -->
+    <template #nav-bar-content-after>
+      <EfModeButton />
     </template>
   </Layout>
 </template>

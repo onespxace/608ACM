@@ -1,0 +1,666 @@
+/**
+ * 终末地主题 · 外壳与正文骨架
+ * ==================================================================
+ * 复用 VitePress 的三列骨架（左栏 / 正文 / 右栏），但把默认部件换成终末地的：
+ *   · 顶部 VPNav 隐藏 → EfBar（fixed，64px）
+ *   · 左栏默认条目隐藏 → EfRail（编号列表，黄块 = 当前）
+ *   · 右栏默认 outline 隐藏 → EfAside（编号目录 + 真实元数据）
+ *   · 正文默认 H1 / 翻页器隐藏 → EfDocHead / EfPager（由插槽注入）
+ *
+ * 为什么改而不是重画：markdown 正文是 VitePress 服务端渲染的静态节点，
+ * 客户端另起布局树会拿不到正文（见 Layout.vue 顶部注释）。
+ */
+
+html.ef {
+  --vp-nav-height: 64px;
+  --vp-sidebar-width: 232px;
+  --vp-layout-max-width: 1440px;
+}
+
+/* —— 隐藏默认外壳（等 ef-ready 再加，避免加载期出现空白） —— */
+html.ef.ef-ready .VPNav,
+html.ef.ef-ready .VPLocalNav,
+html.ef.ef-ready .VPSidebar .group,
+html.ef.ef-ready .VPDocAsideOutline,
+html.ef.ef-ready .VPDocFooter,
+html.ef.ef-ready .VPFooter,
+html.ef.ef-ready .VPFooter,
+html.ef.ef-ready .VPHome .VPHero,
+html.ef.ef-ready .VPHome .VPFeatures {
+  display: none !important;
+}
+
+html.ef .VPContent {
+  padding-top: var(--ef-bar-h);
+}
+
+/* —— 左栏：复用 VitePress 的固定侧栏容器，内容换成编号导航 —— */
+html.ef .VPSidebar {
+  width: var(--vp-sidebar-width);
+  padding-top: var(--ef-bar-h);
+  background: var(--ef-paper);
+  border-right: 1px solid var(--ef-rule);
+}
+
+html.ef .VPSidebar .nav {
+  width: var(--vp-sidebar-width);
+  padding: 0 20px 40px 0;
+}
+
+html.ef .VPSidebar .curtain {
+  display: none;
+}
+
+/* 侧栏滚动条与页面一致 */
+html.ef .VPSidebar {
+  scrollbar-width: thin;
+}
+
+/* —— 右栏：固定定位容器，起点让开命令栏 —— */
+html.ef .VPDoc .aside {
+  flex: none;
+  width: 200px;
+  padding-left: 28px;
+}
+
+html.ef .VPDoc .aside-container {
+  width: 200px;
+  padding-top: calc(var(--ef-bar-h) + 40px);
+  height: calc(100vh - var(--ef-bar-h));
+}
+
+html.ef .VPDocAside {
+  padding-top: 0;
+}
+
+html.ef .aside-curtain {
+  display: none;
+}
+
+/* —— 正文区：可读宽度 660 —— */
+html.ef .VPDoc {
+  padding: 0;
+}
+
+html.ef .VPDoc .container {
+  max-width: var(--vp-layout-max-width);
+  padding: 0 var(--ef-gutter);
+}
+
+html.ef .VPDoc.has-aside .content-container {
+  max-width: none;
+}
+
+html.ef .VPDoc .content {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  padding: 0 0 0 var(--ef-gutter);
+}
+
+html.ef .VPDoc .main {
+  max-width: none;
+  padding: 36px 0 96px;
+}
+
+html.ef .VPContent {
+  padding-bottom: 0;
+}
+
+html.ef .vp-doc {
+  max-width: var(--ef-measure);
+}
+
+/* —— 左栏编号导航 —— */
+.ef-rail {
+  padding-top: 36px;
+}
+
+.ef-rail__title {
+  margin: 10px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ef-ink);
+}
+
+.ef-rail__meta {
+  margin-top: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ef-rule);
+}
+
+.ef-rail__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ef-rail__item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 12px;
+  color: var(--ef-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ef-rule);
+  transition: background-color 0.12s linear, color 0.12s linear, padding-left 0.18s var(--ef-snap);
+}
+
+.ef-rail__no {
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-ink-3);
+}
+
+.ef-rail__item:hover {
+  background: var(--ef-chip);
+  color: var(--ef-ink);
+  padding-left: 16px;
+}
+
+.ef-rail__item.is-active {
+  background: var(--ef-signal);
+  color: var(--ef-ink);
+  font-weight: 700;
+  padding-left: 16px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ef-cut-s)), calc(100% - var(--ef-cut-s)) 100%, 0 100%);
+}
+
+.ef-rail__item.is-active .ef-rail__no {
+  color: var(--ef-ink);
+}
+
+.ef-rail__foot {
+  margin: 18px 0 0;
+  font-size: 13px;
+}
+
+/* —— 正文页头 —— */
+.ef-doc__head {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--ef-rule);
+  margin-bottom: 30px;
+  max-width: var(--ef-measure);
+}
+
+.ef-doc__idx {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 6px;
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.ef-doc__title {
+  margin: 14px 0 0;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ef-ink);
+}
+
+.ef-doc__meta {
+  margin-top: 14px;
+}
+
+/* 正文里的 H1 与页头标题重复，隐藏（不影响锚点与搜索）。
+   注意：Content 组件会再包一层 div，所以不能写 .vp-doc > h1。 */
+html.ef .vp-doc h1 {
+  display: none;
+}
+
+/* —— 正文排版 —— */
+html.ef .vp-doc h2,
+html.ef .vp-doc h3,
+html.ef .vp-doc h4 {
+  scroll-margin-top: calc(var(--ef-bar-h) + 24px);
+  color: var(--ef-ink);
+  letter-spacing: -0.01em;
+}
+
+html.ef .vp-doc h2 {
+  margin: 56px 0 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ef-rule);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+html.ef .vp-doc h2::before {
+  content: '//';
+  margin-right: 10px;
+  font-family: var(--ef-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  vertical-align: 2px;
+  color: var(--ef-ink-3);
+}
+
+html.ef .vp-doc h2:first-of-type {
+  margin-top: 38px;
+}
+
+html.ef .vp-doc h2:first-of-type {
+  margin-top: 38px;
+}
+
+html.ef .vp-doc h3 {
+  margin: 36px 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+html.ef .vp-doc h4 {
+  margin: 26px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+html.ef .vp-doc p,
+html.ef .vp-doc li {
+  color: var(--ef-ink);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+html.ef .vp-doc a {
+  color: var(--ef-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ef-ink);
+  transition: background-color 0.12s linear;
+}
+
+html.ef .vp-doc a:hover {
+  background: var(--ef-signal);
+}
+
+html.ef .vp-doc ul,
+html.ef .vp-doc ol {
+  padding-left: 1.3em;
+}
+
+html.ef .vp-doc li::marker {
+  color: var(--ef-ink-3);
+  font-family: var(--ef-font-ui);
+}
+
+html.ef .vp-doc hr {
+  margin: 44px 0;
+  border: 0;
+  border-top: 1px solid var(--ef-rule);
+}
+
+html.ef .vp-doc blockquote {
+  margin: 26px 0;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--ef-ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+html.ef .vp-doc blockquote p {
+  color: var(--ef-ink-2);
+}
+
+html.ef .vp-doc code {
+  padding: 2px 6px;
+  border-radius: 0;
+  background: var(--ef-chip);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-code);
+  font-size: 0.88em;
+}
+
+html.ef .vp-doc div[class*='language-'] {
+  border-radius: 0;
+  background: var(--ef-ink);
+  border: 1px solid #000;
+}
+
+html.ef .vp-doc div[class*='language-'] code {
+  background: transparent;
+  color: #ededed;
+}
+
+html.ef .vp-doc div[class*='language-'] .lang {
+  color: #8a8a86;
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html.ef .vp-doc table {
+  display: table;
+  width: 100%;
+  margin: 26px 0;
+  border-collapse: collapse;
+  border: 1px solid var(--ef-rule);
+  font-size: 14px;
+}
+
+html.ef .vp-doc th {
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+  font-family: var(--ef-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+}
+
+html.ef .vp-doc td {
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid var(--ef-rule);
+  vertical-align: top;
+}
+
+html.ef .vp-doc tr:nth-child(2n) td {
+  background: #efefec;
+}
+
+html.ef .vp-doc .custom-block {
+  position: relative;
+  margin: 26px 0;
+  padding: 16px 18px 16px 20px;
+  border: 1px solid var(--ef-rule);
+  border-radius: 0;
+  background: var(--ef-panel);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+html.ef .vp-doc .custom-block::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--ef-signal);
+}
+
+html.ef .vp-doc .custom-block .custom-block-title {
+  display: block;
+  width: fit-content;
+  margin: 0 0 10px;
+  padding: 1px 8px;
+  background: var(--ef-signal);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html.ef .vp-doc .custom-block p {
+  font-size: 14px;
+}
+
+html.ef .vp-doc .custom-block img {
+  margin: 6px 0 0;
+  max-width: 100%;
+}
+
+html.ef .vp-doc .custom-block img {
+  margin: 6px 0 0;
+  max-width: 100%;
+}
+
+html.ef .vp-doc img {
+  border-radius: 0;
+  border: 1px solid var(--ef-rule);
+}
+
+html.ef .vp-doc figure figcaption {
+  font-family: var(--ef-font-ui);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ef-ink-2);
+}
+
+html.ef .vp-doc .header-anchor {
+  border: 0;
+}
+
+/* —— 右栏目录 —— */
+.ef-aside {
+  padding-top: 40px;
+}
+
+.ef-aside__meta {
+  margin: 8px 0 12px;
+}
+
+.ef-aside__list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ef-rule);
+}
+
+.ef-aside__item {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  color: var(--ef-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ef-rule);
+  transition: color 0.12s linear, padding-left 0.18s var(--ef-snap);
+}
+
+.ef-aside__item:hover {
+  color: var(--ef-ink);
+  padding-left: 4px;
+}
+
+.ef-aside__no {
+  flex: none;
+  font-family: var(--ef-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-ink-3);
+}
+
+.ef-aside__item.is-sub {
+  padding-left: 14px;
+}
+
+.ef-aside__item.is-active {
+  color: var(--ef-ink);
+  font-weight: 700;
+  border-bottom-color: var(--ef-ink);
+  box-shadow: inset 3px 0 0 var(--ef-ink);
+  padding-left: 10px;
+}
+
+.ef-aside__stamp {
+  margin-top: 18px;
+}
+
+/* —— 翻页 —— */
+.ef-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 56px 0 0;
+  max-width: var(--ef-measure);
+  border-top: 1px solid var(--ef-rule);
+}
+
+.ef-pager__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px;
+  color: var(--ef-ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.ef-pager__item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ef-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s var(--ef-mech);
+  z-index: 0;
+}
+
+.ef-pager__item:hover::after {
+  transform: scaleX(1);
+}
+
+.ef-pager__item > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ef-pager__dir {
+  font-family: var(--ef-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ef-ink-3);
+}
+
+.ef-pager__text {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.ef-pager__item--next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.ef-pager__item--next::after {
+  transform-origin: right center;
+}
+
+.ef-pager__item.is-empty {
+  pointer-events: none;
+  border-right: 1px solid var(--ef-rule);
+}
+
+/* —— 页脚 —— */
+html.ef .ef-foot {
+  border-top: 1px solid var(--ef-rule);
+  margin-top: 40px;
+  padding: 28px var(--ef-gutter) 40px;
+  background: var(--ef-paper);
+}
+
+.ef-foot__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.ef-foot__row--links {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ef-rule);
+}
+
+.ef-foot__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+
+.ef-foot__mark {
+  font-family: var(--ef-font-ui);
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 125%;
+  color: var(--ef-ink);
+}
+
+.ef-foot__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ef-ink-2);
+}
+
+.ef-foot__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ef-ink-3);
+}
+
+.ef-foot__links {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1279px) {
+  html.ef .VPDoc .aside {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* 窄屏左栏收进命令栏抽屉；显式隐藏，避免不可见的链接仍留在 Tab 顺序里 */
+  html.ef .ef-rail {
+    display: none;
+  }
+
+  html.ef .VPDoc .content {
+    padding-left: 0;
+  }
+
+  .ef-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-pager__item.is-empty {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  html.ef .vp-doc p,
+  html.ef .vp-doc li {
+    font-size: 15px;
+  }
+
+  .ef-doc__title {
+    font-size: 28px;
+  }
+
+  html.ef .VPContent {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

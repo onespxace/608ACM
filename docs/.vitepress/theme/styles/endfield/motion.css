@@ -1,0 +1,74 @@
+/**
+ * 终末地主题 · 入场动效
+ * ==================================================================
+ * 规则：短、硬、机械；每个动效对应一次「页面出现」；不做滚动驱动、不做弹跳循环。
+ * 时长 240–420ms，错开只用 45 / 100ms 两档；prefers-reduced-motion 时由 base.css 统一关闭。
+ */
+
+@keyframes ef-drop-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ef-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ef-wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 命令栏：从上方落下 */
+html.ef .ef-bar {
+  animation: ef-drop-in 260ms var(--ef-snap) both;
+}
+
+/* 首页首屏：标题 / 说明 / 按钮依次升起 */
+html.ef .ef-hero__body > .ef-eyebrow {
+  animation: ef-rise-in 300ms var(--ef-snap) both;
+}
+
+html.ef .ef-hero__mark {
+  animation: ef-rise-in 340ms var(--ef-snap) 45ms both;
+}
+
+html.ef .ef-hero__sub,
+html.ef .ef-hero__lead {
+  animation: ef-rise-in 340ms var(--ef-snap) 100ms both;
+}
+
+html.ef .ef-hero__acts,
+html.ef .ef-hero__stats {
+  animation: ef-rise-in 340ms var(--ef-snap) 145ms both;
+}
+
+/* 判题机画框：从左擦入（= 一次「开机」） */
+html.ef .ef-hero__frame {
+  animation: ef-wipe-in 420ms var(--ef-mech) 100ms both;
+}
+
+/* 正文页头：标题落定 */
+html.ef .ef-doc__head {
+  animation: ef-rise-in 300ms var(--ef-snap) both;
+}
+
+html.ef .ef-rail,
+html.ef .ef-aside {
+  animation: ef-rise-in 300ms var(--ef-snap) 45ms both;
+}

@@ -1,0 +1,223 @@
+/**
+ * 终末地主题 · 基础层
+ * ==================================================================
+ * 页面底色、字体基线、通用部件（眉标 / 字段 / 按钮 / 链接 / 三色条 / 进度条），
+ * 以及焦点、选中、滚动条这些「全局但容易被忽略」的细节。
+ */
+
+html.ef body {
+  background: var(--ef-paper);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-text);
+  font-size: 17px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 终末地模式下不需要 VitePress 默认的整页容器内边距 */
+html.ef #app {
+  background: var(--ef-paper);
+}
+
+html.ef ::selection {
+  background: var(--ef-signal);
+  color: var(--ef-on-signal);
+}
+
+html.ef :focus-visible {
+  outline: 2px solid var(--ef-ink);
+  outline-offset: 2px;
+}
+
+html.ef * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ef-ink) transparent;
+}
+
+html.ef ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.ef ::-webkit-scrollbar-thumb {
+  background: var(--ef-ink);
+}
+
+html.ef ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 首屏策略：html.ef 在 hydration 前就加上（配色立刻正确），
+   而「隐藏默认外壳」统一由 html.ef.ef-ready 控制 —— ef-ready 在布局挂载后加上，
+   这样加载期间看到的是终末地配色的默认外壳，而不是空白。 */
+
+/* —— 眉标：宽体大写 + 拉开字距 —— */
+.ef-eyebrow {
+  margin: 0;
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-stretch: 125%;
+  color: var(--ef-ink-2);
+}
+
+/* —— 字段：编号 / 日期 / 计数，竖线分隔，等宽数字 —— */
+.ef-field {
+  margin: 0;
+  font-family: var(--ef-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--ef-ink-2);
+}
+
+.ef-field b {
+  color: var(--ef-ink);
+  font-weight: 700;
+}
+
+.ef-field__sep {
+  margin: 0 9px;
+  color: var(--ef-rule);
+}
+
+/* —— 三色条：只在页面开始 / 详情标题下方 —— */
+.ef-tristrip {
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 22px;
+  background: linear-gradient(
+    90deg,
+    var(--ef-tri-a) 0 33.33%,
+    var(--ef-tri-b) 33.33% 66.66%,
+    var(--ef-tri-c) 66.66% 100%
+  );
+}
+
+/* —— 按钮：切角 + 悬停黄擦入 —— */
+.ef-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--ef-chip);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ef-cut-btn)), calc(100% - var(--ef-cut-btn)) 100%, 0 100%);
+  transition: color 0.12s linear;
+}
+
+.ef-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ef-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ef-mech);
+}
+
+.ef-btn > * {
+  position: relative;
+}
+
+.ef-btn:hover::after,
+.ef-btn:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.ef-btn:active {
+  transform: translateY(1px);
+}
+
+.ef-btn--primary {
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+}
+
+.ef-btn--primary:hover,
+.ef-btn--primary:focus-visible {
+  color: var(--ef-ink);
+}
+
+/* —— 文字链接：下划线 + 悬停黄底 —— */
+.ef-link {
+  color: var(--ef-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ef-ink);
+  padding-bottom: 1px;
+  transition: background-color 0.12s linear, color 0.12s linear;
+}
+
+.ef-link:hover,
+.ef-link:focus-visible {
+  background: var(--ef-signal);
+  border-bottom-color: transparent;
+}
+
+/* —— 跳到正文（键盘可达） —— */
+.ef-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+  font-family: var(--ef-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ef-cut-s)), calc(100% - var(--ef-cut-s)) 100%, 0 100%);
+  transform: translateY(-200%);
+  transition: transform 0.16s var(--ef-snap);
+}
+
+.ef-skip:focus-visible {
+  transform: translateY(0);
+}
+
+/* —— 顶部阅读进度：当前位置用墨线（浅色底上黄线不可用） —— */
+.ef-progress {
+  position: fixed;
+  top: var(--ef-bar-h);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: 2px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ef-progress i {
+  display: block;
+  height: 100%;
+  background: var(--ef-ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* 减少动态效果：所有过渡与动画一律关闭 */
+@media (prefers-reduced-motion: reduce) {
+  html.ef *,
+  html.ef *::before,
+  html.ef *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

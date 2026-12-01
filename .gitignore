@@ -12,3 +12,6 @@ sidebar-unified.png
 # Cloudflare Workers
 .wrangler/
 
+
+# Vite 读取 config 时的临时产物
+docs/.vitepress/config.mts.timestamp-*

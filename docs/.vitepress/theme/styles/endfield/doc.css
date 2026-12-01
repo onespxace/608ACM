@@ -1,0 +1,197 @@
+/**
+ * 终末地主题 · 内容页自定义块
+ * ==================================================================
+ * 这些块（资源清单 / 荣誉陈列 / 纳新要求 / 训练时间轴 / 判题机）原本按浅色纸张
+ * 主题写的，在终末地下要换成「直角 + 细线 + 黄块」的语言。
+ *
+ * 选择器统一带 `html.ef .vp-doc` 前缀：VitePress 的 `.vp-doc p`（0,1,1）权重高过
+ * 单独的 `.hm-*` 类（0,1,0），不提高权重的话字号会被正文规则盖掉。
+ */
+
+/* —— 判题机面板：终末地下用纯墨底、零圆角 —— */
+html.ef {
+  --hm-panel-bg: #161616;
+  --hm-panel-bar: #202020;
+  --hm-panel-status: #131313;
+  --hm-panel-shadow: none;
+}
+
+html.ef .hm-judge {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.ef .hm-judge * {
+  border-radius: 0 !important;
+}
+
+/* —— 资源清单（guide/computer-intro）—— */
+html.ef .vp-doc .hm-entry ul {
+  margin-top: 24px;
+  border-top: 1px solid var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-entry li {
+  border-bottom: 1px solid var(--ef-rule);
+}
+
+html.ef .vp-doc .hm-entry li > a {
+  padding: 12px 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-entry li > a::before {
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background-color: var(--ef-chip);
+  box-shadow: none;
+  background-size: 16px 16px;
+}
+
+html.ef .vp-doc .hm-entry li > a:hover {
+  background-color: var(--ef-signal);
+  color: var(--ef-ink);
+  padding-left: 16px;
+}
+
+html.ef .vp-doc .hm-entry li > a:hover::before {
+  box-shadow: none;
+}
+
+html.ef .vp-doc .hm-entry li > a::after {
+  color: var(--ef-ink-3);
+}
+
+html.ef .vp-doc .hm-entry li > a:hover::after {
+  color: var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-entry li:first-child > a,
+html.ef .vp-doc .hm-entry li:last-child > a {
+  border-radius: 0;
+}
+
+/* —— 页面收尾截图 —— */
+html.ef .vp-doc .hm-quote {
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ef-rule);
+}
+
+html.ef .vp-doc .hm-quote img {
+  border: 1px solid var(--ef-rule);
+  border-radius: 0;
+}
+
+/* —— 荣誉陈列（studio/index）—— */
+html.ef .vp-doc .hm-honor img {
+  border-radius: 0;
+  border: 1px solid var(--ef-ink);
+  box-shadow: none;
+}
+
+html.ef .vp-doc .hm-honor__quote {
+  margin-top: 28px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-honor__quote::before {
+  width: 28px;
+  height: 4px;
+  margin-bottom: 14px;
+  border-radius: 0;
+  background: var(--ef-signal);
+  box-shadow: 0 0 0 1px var(--ef-ink);
+}
+
+/* —— 纳新要求（studio/join-us）—— */
+html.ef .vp-doc .hm-req ol {
+  margin-top: 18px;
+  border-top: 1px solid var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-req li {
+  gap: 16px;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--ef-rule);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-req li::before {
+  width: 22px;
+  padding: 1px 0;
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+html.ef .vp-doc .hm-req li:hover {
+  background: var(--ef-signal);
+  padding-left: 16px;
+}
+
+/* —— 训练时间轴（studio/training）—— */
+html.ef .vp-doc .hm-plan {
+  margin-top: 28px;
+}
+
+html.ef .vp-doc .hm-plan__item {
+  padding-left: 30px;
+  margin-bottom: 30px;
+}
+
+html.ef .vp-doc .hm-plan__item::before {
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: var(--ef-signal);
+  box-shadow: 0 0 0 1px var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-plan__item::after {
+  left: 4px;
+  top: 22px;
+  bottom: -30px;
+  width: 1px;
+  background: var(--ef-rule);
+}
+
+html.ef .vp-doc .hm-plan__meta {
+  margin: 0 0 6px;
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+}
+
+html.ef .vp-doc .hm-plan__title {
+  margin: 0 0 7px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ef-ink);
+}
+
+html.ef .vp-doc .hm-plan__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ef-ink-2);
+}

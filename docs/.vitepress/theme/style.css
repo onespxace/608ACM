@@ -29,3 +29,19 @@
 @import './styles/motion.css';
 @import './styles/responsive.css';
 @import './styles/interactions.css';
+
+/**
+ * 终末地主题（第三态外观）
+ * -----------------------------------------------------------------
+ * switch   —— 主题开关按钮；常驻加载（浅色/深色导航里也要能看到入口）
+ * 其余模块 —— 全部只在 html.ef 下生效，不影响默认两套外观
+ * 加载顺序在默认主题之后：同权重选择器以终末地为准。
+ */
+@import './styles/endfield/tokens.css';
+@import './styles/endfield/switch.css';
+@import './styles/endfield/base.css';
+@import './styles/endfield/bar.css';
+@import './styles/endfield/shell.css';
+@import './styles/endfield/home.css';
+@import './styles/endfield/doc.css';
+@import './styles/endfield/motion.css';

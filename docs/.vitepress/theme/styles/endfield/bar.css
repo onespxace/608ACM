@@ -1,0 +1,344 @@
+/**
+ * 终末地主题 · 顶部命令栏
+ * ==================================================================
+ * 命令栏在任何页面都是墨色（终末地规则：命令栏两套主题都深），
+ * 当前栏目在按钮下方落一道黄色 trace；下拉面板反过来用纸色，
+ * 条目带编号，当前项是黄块 —— 看形状就知道哪里可点、现在在哪。
+ */
+
+.ef-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--ef-bar-h);
+  padding: 0 var(--ef-gutter);
+  background: var(--ef-ink);
+  color: #ededed;
+  border-bottom: 1px solid #000;
+}
+
+/* —— 字标 —— */
+.ef-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ef-bar__mark {
+  font-family: var(--ef-font-ui);
+  font-size: 24px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding-bottom: 3px;
+  border-bottom: 3px solid var(--ef-signal);
+}
+
+.ef-bar__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.ef-bar__en {
+  font-family: var(--ef-font-ui);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-stretch: 125%;
+  color: #a3a3a3;
+}
+
+.ef-bar__zh {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* —— 一级栏目 —— */
+.ef-bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.ef-navgroup {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ef-navgroup__btn {
+  position: relative;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: #cfcfcb;
+  font-family: var(--ef-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.14s linear;
+}
+
+.ef-navgroup__btn::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 3px;
+  background: var(--ef-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s var(--ef-mech);
+}
+
+.ef-navgroup:hover .ef-navgroup__btn,
+.ef-navgroup.is-open .ef-navgroup__btn,
+.ef-navgroup.is-current .ef-navgroup__btn {
+  color: #ffffff;
+}
+
+.ef-navgroup.is-current .ef-navgroup__btn::after,
+.ef-navgroup.is-open .ef-navgroup__btn::after {
+  transform: scaleX(1);
+}
+
+/* 下拉面板 */
+.ef-navgroup__panel {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  min-width: 260px;
+  padding: 6px 0;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-rule);
+  border-top: 2px solid var(--ef-signal);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.12s linear, transform 0.16s var(--ef-snap), visibility 0.12s;
+}
+
+.ef-navgroup.is-open .ef-navgroup__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.ef-navgroup__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  color: var(--ef-ink);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.12s linear;
+}
+
+.ef-navgroup__no {
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-ink-3);
+}
+
+.ef-navgroup__item:hover {
+  background: var(--ef-chip);
+}
+
+.ef-navgroup__item.is-active {
+  background: var(--ef-signal);
+}
+
+.ef-navgroup__item.is-active .ef-navgroup__no {
+  color: var(--ef-ink);
+}
+
+/* —— 右侧工具区 —— */
+.ef-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: none;
+}
+
+html.ef .ef-bar__search .VPNavBarSearch {
+  flex-grow: 0;
+  padding-left: 0;
+}
+
+html.ef .ef-bar__search .DocSearch-Button {
+  width: auto;
+  height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: #242424;
+  color: #ededed;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  transition: background-color 0.14s linear;
+}
+
+html.ef .ef-bar__search .DocSearch-Button:hover {
+  background: #333333;
+}
+
+html.ef .ef-bar__search .DocSearch-Button-Placeholder {
+  font-family: var(--ef-font-ui);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-stretch: 112%;
+  color: #cfcfcb;
+}
+
+html.ef .ef-bar__search .DocSearch-Button-Keys {
+  min-width: auto;
+  margin-left: 10px;
+}
+
+html.ef .ef-bar__search .DocSearch-Button-Key {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid #4a4a4a;
+  color: #a3a3a3;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+/* 汉堡键（窄屏） */
+.ef-bar__burger {
+  display: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: #242424;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+
+.ef-bar__burger span {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: #ededed;
+}
+
+/* —— 窄屏面板 —— */
+.ef-drawer {
+  position: absolute;
+  top: var(--ef-bar-h);
+  left: 0;
+  right: 0;
+  max-height: calc(100vh - var(--ef-bar-h));
+  overflow: auto;
+  padding: 18px var(--ef-gutter) 26px;
+  background: var(--ef-paper);
+  border-bottom: 1px solid var(--ef-rule);
+}
+
+.ef-drawer__meta {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ef-rule);
+}
+
+.ef-drawer__group + .ef-drawer__group {
+  margin-top: 20px;
+}
+
+.ef-drawer__title {
+  margin: 0 0 6px;
+  font-family: var(--ef-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-drawer__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  color: var(--ef-ink);
+  font-size: 15px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ef-rule);
+}
+
+.ef-drawer__no {
+  font-family: var(--ef-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ef-ink-3);
+}
+
+.ef-drawer__item.is-active {
+  background: var(--ef-signal);
+}
+
+.ef-drawer__item.is-active .ef-drawer__no {
+  color: var(--ef-ink);
+}
+
+@media (max-width: 1023px) {
+  .ef-bar {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  /* 窄屏保留搜索：只留图标，标题与快捷键提示隐藏 */
+  html.ef .ef-bar__search {
+    display: flex;
+  }
+
+  html.ef .ef-bar__search .DocSearch-Button {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html.ef .ef-bar__search .DocSearch-Button-Placeholder,
+  html.ef .ef-bar__search .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  .ef-bar__nav {
+    display: none;
+  }
+
+  .ef-bar__burger {
+    display: flex;
+  }
+}

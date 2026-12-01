@@ -1,0 +1,174 @@
+/**
+ * 终末地主题开关（导航栏按钮）
+ * ==================================================================
+ * 它是「入口」，所以在默认的浅色 / 深色导航里也保持终末地皮肤：
+ * 墨底白字、右下切角、悬停时黄色从左擦入；开启后变成黄底墨字（= 生效中）。
+ *
+ * 尺寸对齐 VitePress 导航条（高 55px）里的明暗切换按钮，视觉重量相当。
+ * 不限定 html.ef，否则切走之后再想切回来就找不到按钮了。
+ */
+
+.ef-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin-left: 6px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--ef-ink, #161616);
+  color: #ededed;
+  cursor: pointer;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  transition: color 0.14s linear;
+}
+
+.ef-switch__wipe {
+  position: absolute;
+  inset: 0;
+  background: var(--ef-signal, #fffa00);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.ef-switch__mark {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  background: var(--ef-signal, #fffa00);
+  transition: background-color 0.14s linear;
+}
+
+.ef-switch__label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+  font-family: var(--ef-font-ui, 'Saira', system-ui, sans-serif);
+}
+
+.ef-switch__en {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-stretch: 125%;
+  color: #a3a3a3;
+  transition: color 0.14s linear;
+}
+
+.ef-switch__zh {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: inherit;
+}
+
+.ef-switch:hover .ef-switch__wipe,
+.ef-switch:focus-visible .ef-switch__wipe {
+  transform: scaleX(1);
+}
+
+.ef-switch:hover,
+.ef-switch:focus-visible {
+  color: #161616;
+}
+
+.ef-switch:hover .ef-switch__en,
+.ef-switch:focus-visible .ef-switch__en {
+  color: #4a4a4a;
+}
+
+.ef-switch:hover .ef-switch__mark,
+.ef-switch:focus-visible .ef-switch__mark {
+  background: #161616;
+}
+
+/* 开启态：黄块 + 墨字（终末地规则：黄 = 生效中） */
+.ef-switch.is-on {
+  background: var(--ef-signal, #fffa00);
+  color: #161616;
+}
+
+.ef-switch.is-on .ef-switch__mark {
+  background: #161616;
+}
+
+.ef-switch.is-on .ef-switch__en {
+  color: #4a4a4a;
+}
+
+.ef-switch.is-on .ef-switch__wipe {
+  background: #161616;
+}
+
+.ef-switch.is-on:hover {
+  color: #ededed;
+}
+
+.ef-switch.is-on:hover .ef-switch__en {
+  color: #a3a3a3;
+}
+
+.ef-switch.is-on:hover .ef-switch__mark {
+  background: var(--ef-signal, #fffa00);
+}
+
+/* 窄屏：只留中文，省出导航空间 */
+@media (max-width: 767px) {
+  .ef-switch {
+    padding: 0 9px;
+    gap: 6px;
+  }
+
+  .ef-switch__en {
+    display: none;
+  }
+
+  .ef-switch__zh {
+    margin-top: 0;
+    font-size: 12px;
+  }
+}
+
+/**
+ * 位置：紧邻深色模式开关。
+ * VitePress 导航的 flex 子项顺序是 search → menu → translations → appearance
+ * → social-links → extra → 插槽 → hamburger，插槽天然落在 GitHub 图标之后。
+ * 这里用 order 把开关提到 appearance 之后、社交图标之前（只在默认主题导航里生效）。
+ */
+.VPNavBar .content-body > .ef-switch {
+  order: 1;
+}
+
+.VPNavBar .content-body > .social-links,
+.VPNavBar .content-body > .extra {
+  order: 2;
+}
+
+.VPNavBar .content-body > .hamburger {
+  order: 3;
+}
+
+/**
+ * 位置：紧邻深色模式开关。
+ * VitePress 导航的 flex 子项顺序是 search → menu → translations → appearance
+ * → social-links → extra → 插槽 → hamburger，插槽天然落在 GitHub 图标之后。
+ * 这里用 order 把开关提到 appearance 之后、社交图标之前（只在默认主题导航里生效）。
+ */
+.VPNavBar .content-body > .ef-switch {
+  order: 1;
+}
+
+.VPNavBar .content-body > .social-links,
+.VPNavBar .content-body > .extra {
+  order: 2;
+}
+
+.VPNavBar .content-body > .hamburger {
+  order: 3;
+}

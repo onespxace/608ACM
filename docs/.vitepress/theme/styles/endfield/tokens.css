@@ -1,0 +1,113 @@
+/**
+ * 终末地主题 · 设计令牌
+ * ==================================================================
+ * 只在 `html.ef` 下生效，不影响默认的浅色 / 深色两套外观。
+ *
+ * 规则（来自终末地风格约束）：
+ *   · 单一强调色 #FFFA00，只表示「当前位置 / 可点击 / 需要留意」，只做填充；
+ *     浅色底上不当文字色、不当线条色（对比度不够）。
+ *   · 纸 #F4F4F2 / 板 #FFFFFF / 墨 #161616；分割一律 1px 细线，不用阴影。
+ *   · 圆角一律 0；「切掉一个角」才是可点击的形状语言。
+ *   · 字体：Saira（宽体拉丁）+ 系统中黑，数字用等宽数字。
+ *
+ * 另外把 VitePress 的 `--vp-c-*` 变量桥接到终末地色板 —— 这样 markdown 渲染出来的
+ * 代码块、表格、自定义容器、图片说明等既有部件会自动换色，不必逐个重写。
+ */
+
+@font-face {
+  font-family: 'Saira';
+  src: url('/fonts/Saira-var.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+
+html.ef {
+  color-scheme: light;
+
+  /* —— 色板 —— */
+  --ef-paper: #f4f4f2;
+  --ef-panel: #ffffff;
+  --ef-ink: #161616;
+  --ef-ink-2: #5c5c5c;
+  --ef-ink-3: #8a8a86;
+  --ef-rule: #d9d9d6;
+  --ef-chip: #e4e4e0;
+  --ef-signal: #fffa00;
+  --ef-on-signal: #161616;
+  --ef-trace: #161616;
+  --ef-danger: #b3261e;
+
+  /* 三色条（只在页面开始处出现） */
+  --ef-tri-a: #ff00f0;
+  --ef-tri-b: #fffa00;
+  --ef-tri-c: #00ffa2;
+
+  /* —— 切角 —— */
+  --ef-cut-s: 7px;
+  --ef-cut-btn: 8px;
+  --ef-cut-panel: 26px;
+  --ef-cut-frame: 52px;
+
+  /* —— 字体 —— */
+  --ef-font-ui: 'Saira', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --ef-font-text: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --ef-font-code: ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace;
+
+  /* —— 版式 —— */
+  --ef-bar-h: 64px;
+  --ef-measure: 640px;
+  --ef-rail-w: 232px;
+  --ef-aside-w: 200px;
+  --ef-gutter: 40px;
+
+  /* —— 动效：干脆、机械 —— */
+  --ef-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ef-mech: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* —— VitePress 变量桥接 —— */
+  --vp-c-bg: var(--ef-paper);
+  --vp-c-bg-alt: #ededea;
+  --vp-c-bg-elv: var(--ef-panel);
+  --vp-c-bg-soft: #ededea;
+  --vp-c-text-1: var(--ef-ink);
+  --vp-c-text-2: var(--ef-ink-2);
+  --vp-c-text-3: var(--ef-ink-3);
+  --vp-c-divider: var(--ef-rule);
+  --vp-c-gutter: var(--ef-rule);
+  --vp-c-border: #cfcfcb;
+
+  /* 品牌色 → 墨色：浅色底上黄色不能当字/线，链接靠下划线 + 悬停黄块来区分 */
+  --vp-c-brand-1: var(--ef-ink);
+  --vp-c-brand-2: var(--ef-ink);
+  --vp-c-brand-3: var(--ef-ink);
+  --vp-c-brand-soft: rgba(255, 250, 0, 0.35);
+
+  --vp-c-default-1: var(--ef-chip);
+  --vp-c-default-2: var(--ef-chip);
+  --vp-c-default-3: var(--ef-rule);
+  --vp-c-default-soft: var(--ef-chip);
+
+  --vp-c-tip-1: var(--ef-ink);
+  --vp-c-tip-2: var(--ef-ink);
+  --vp-c-tip-soft: rgba(255, 250, 0, 0.3);
+  --vp-c-warning-1: var(--ef-ink);
+  --vp-c-warning-soft: rgba(255, 250, 0, 0.45);
+  --vp-c-danger-1: var(--ef-danger);
+  --vp-c-danger-soft: rgba(179, 38, 30, 0.08);
+
+  --vp-font-family-base: var(--ef-font-text);
+  --vp-font-family-mono: var(--ef-font-code);
+
+  --vp-code-block-bg: var(--ef-ink);
+  --vp-code-line-highlight-color: rgba(255, 250, 0, 0.14);
+  --vp-code-copy-code-bg: #2a2a2a;
+  --vp-code-copy-code-hover-bg: #3a3a3a;
+  --vp-code-copy-code-active-text: var(--ef-signal);
+
+  --vp-shadow-1: none;
+  --vp-shadow-2: none;
+  --vp-shadow-3: none;
+  --vp-shadow-4: none;
+  --vp-shadow-5: none;
+}
