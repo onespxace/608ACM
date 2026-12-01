@@ -34,12 +34,32 @@ html.ef .VPContent {
   padding-top: var(--ef-bar-h);
 }
 
+@media (min-width: 960px) {
+  /**
+   * VitePress 用 `.VPContent.has-sidebar[data-v-xxx]` 给内容加左右大幅留白
+   * （按 1440 布局居中），权重高于普通类选择器，这里必须显式接管：
+   * 左边距 = 侧栏 + 居中偏移，右边距 = 居中偏移，内容区正好等于外壳宽度。
+   */
+  html.ef .VPContent.has-sidebar {
+    padding-left: calc(var(--vp-sidebar-width) + max(0px, (100vw - var(--ef-shell)) / 2)) !important;
+    padding-right: max(0px, (100vw - var(--ef-shell)) / 2) !important;
+  }
+}
+
 /* —— 左栏：复用 VitePress 的固定侧栏容器，内容换成编号导航 —— */
-html.ef .VPSidebar {
-  width: var(--vp-sidebar-width);
-  padding-top: var(--ef-bar-h);
-  background: var(--ef-paper);
-  border-right: 1px solid var(--ef-rule);
+/**
+ * 侧栏：VitePress 在 ≥1440 时用 calc 把侧栏撑宽、并用 padding-left 把内容推到
+ * 屏幕中间（1920 下 305px、2560 下 625px）。终末地需要「固定 232 + 整页居中」，
+ * 所以这里用 !important 明确接管（只作用于桌面断点，移动端仍用原生抽屉）。
+ */
+@media (min-width: 960px) {
+  html.ef .VPSidebar {
+    width: var(--vp-sidebar-width) !important;
+    padding: var(--ef-bar-h) 0 40px !important;
+    left: max(0px, calc((100vw - var(--ef-shell)) / 2));
+    background: var(--ef-paper);
+    border-right: 1px solid var(--ef-rule);
+  }
 }
 
 html.ef .VPSidebar .nav {
@@ -63,10 +83,15 @@ html.ef .VPDoc .aside {
   padding-left: 28px;
 }
 
+/* 右栏改为 sticky（默认主题用 fixed，超宽屏下会和居中的外壳错位） */
 html.ef .VPDoc .aside-container {
+  position: sticky;
+  top: calc(var(--ef-bar-h) + 40px);
   width: 200px;
-  padding-top: calc(var(--ef-bar-h) + 40px);
-  height: calc(100vh - var(--ef-bar-h));
+  height: auto;
+  max-height: calc(100vh - var(--ef-bar-h) - 80px);
+  padding-top: 0;
+  overflow: auto;
 }
 
 html.ef .VPDocAside {
@@ -83,7 +108,8 @@ html.ef .VPDoc {
 }
 
 html.ef .VPDoc .container {
-  max-width: var(--vp-layout-max-width);
+  max-width: calc(var(--ef-shell) - var(--vp-sidebar-width));
+  margin: 0;
   padding: 0 var(--ef-gutter);
 }
 
@@ -127,8 +153,9 @@ html.ef .vp-doc {
 
 .ef-rail__meta {
   margin-top: 10px;
-  padding-bottom: 16px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--ef-rule);
+  box-shadow: inset 0 -4px 0 -1px var(--ef-signal);
 }
 
 .ef-rail__list {
@@ -193,8 +220,8 @@ html.ef .vp-doc {
   display: inline-block;
   margin-left: 10px;
   padding: 1px 6px;
-  background: var(--ef-ink);
-  color: var(--ef-panel);
+  background: var(--ef-signal);
+  color: var(--ef-ink);
   font-family: var(--ef-font-ui);
   font-size: 11px;
   font-weight: 700;
@@ -254,8 +281,16 @@ html.ef .vp-doc h2:first-of-type {
   margin-top: 38px;
 }
 
+
 html.ef .vp-doc h2:first-of-type {
   margin-top: 38px;
+}
+
+/* 默认主题给 h2 加了绿色装饰线、给 h3 加了方块标（styles/doc.css §9）；
+   终末地用「// 前缀 + 细线」，这两处装饰必须去掉，否则两套语言混在一起。 */
+html.ef .vp-doc h2::after,
+html.ef .vp-doc h3::before {
+  display: none !important;
 }
 
 html.ef .vp-doc h3 {

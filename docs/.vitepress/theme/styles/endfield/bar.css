@@ -9,8 +9,9 @@
 .ef-bar {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  left: max(0px, calc((100vw - var(--ef-shell, 1560px)) / 2));
+  right: auto;
+  width: min(100vw, var(--ef-shell, 1560px));
   z-index: 100;
   display: flex;
   align-items: center;

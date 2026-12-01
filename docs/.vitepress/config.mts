@@ -65,7 +65,7 @@ export default defineConfig({
     [
       'script',
       {},
-      `(function(){try{if(localStorage.getItem('ef-mode')==='1'){document.documentElement.classList.add('ef');setTimeout(function(){if(!document.documentElement.classList.contains('ef-ready')){document.documentElement.classList.add('ef-boot-failed')}},1500)}}catch(e){}})();`
+      `(function(){try{var a=localStorage.getItem('ef-accent');if(a){document.documentElement.setAttribute('data-ef-accent',a)}if(localStorage.getItem('ef-mode')==='1'){document.documentElement.classList.add('ef')}}catch(e){}})();`
     ],
     ['link', { rel: 'icon', type: 'image/png', href: `${base}icpc-mark.png` }],
     // 首页改为浅色纸张底，主题色跟随浅色模式（深色模式由阅读器自行处理）

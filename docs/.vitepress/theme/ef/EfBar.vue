@@ -15,6 +15,7 @@ import { ref, computed } from 'vue'
 import { withBase } from 'vitepress'
 import VPNavBarSearch from 'vitepress/dist/client/theme-default/components/VPNavBarSearch.vue'
 import EfModeButton from './EfModeButton.vue'
+import EfAccentPicker from './EfAccentPicker.vue'
 import { useEfNav } from './use-ef-nav'
 
 const { sections, sectionIndex, activeKey } = useEfNav()
@@ -82,6 +83,7 @@ const currentSectionName = computed(() =>
       <div class="ef-bar__search">
         <VPNavBarSearch />
       </div>
+      <EfAccentPicker />
       <EfModeButton />
       <button
         type="button"

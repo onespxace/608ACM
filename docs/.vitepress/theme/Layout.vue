@@ -65,6 +65,25 @@ onMounted(() => {
   if (efEnabled.value) document.documentElement.classList.add('ef-ready')
 })
 
+/**
+ * 路由切换：给 html 加一个短命的 ef-nav 类，让正文 / 页头 / 翻页重新播放入场位移
+ * （只动 transform，不碰 opacity —— 见 styles/endfield/motion.css 的说明）。
+ */
+let navTimer = 0
+watch(
+  () => route.path,
+  () => {
+    if (!efEnabled.value || typeof document === 'undefined') return
+    const root = document.documentElement
+    root.classList.remove('ef-nav')
+    void root.offsetWidth
+    root.classList.add('ef-nav')
+    window.clearTimeout(navTimer)
+    navTimer = window.setTimeout(() => root.classList.remove('ef-nav'), 300)
+  }
+)
+
+
 /** Hero 按钮下方的快捷路径，刻意保持「终端路径」的形态 */
 const quickPaths = [
   { path: './guide', text: '入门指北', link: '/guide/' },

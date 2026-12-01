@@ -193,8 +193,8 @@ html.ef .VPHome .container {
 .ef-links__no {
   flex: none;
   padding: 1px 6px;
-  background: var(--ef-ink);
-  color: var(--ef-panel);
+  background: var(--ef-signal);
+  color: var(--ef-ink);
   font-family: var(--ef-font-ui);
   font-size: 11px;
   font-weight: 700;

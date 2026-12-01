@@ -39,6 +39,7 @@
  */
 @import './styles/endfield/tokens.css';
 @import './styles/endfield/switch.css';
+@import './styles/endfield/accent.css';
 @import './styles/endfield/base.css';
 @import './styles/endfield/bar.css';
 @import './styles/endfield/shell.css';

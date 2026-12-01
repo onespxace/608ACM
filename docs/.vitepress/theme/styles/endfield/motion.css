@@ -1,74 +1,177 @@
 /**
- * 终末地主题 · 入场动效
+ * 终末地主题 · 动效
  * ==================================================================
- * 规则：短、硬、机械；每个动效对应一次「页面出现」；不做滚动驱动、不做弹跳循环。
- * 时长 240–420ms，错开只用 45 / 100ms 两档；prefers-reduced-motion 时由 base.css 统一关闭。
+ * 两条硬规则（吃过亏）：
+ *   1. **入场动效不用 opacity 做起始帧**。动画被节流 / 未触发时（无头截图、后台标签页、
+ *      低电量模式）元素会永久停在 opacity:0 —— 内容直接消失。只用位移与描边，
+ *      最坏情况也只是偏移几像素，内容始终可见。
+ *   2. 不做滚动驱动、不做循环装饰、不做弹簧；时长 120–420ms，错开 38 / 45 / 100ms。
+ *
+ * 动效清单：
+ *   命令栏      下落 8px（一次「开机」）
+ *   首页首屏    眉标 → 字标 → 说明 → 按钮 → 统计，依次位移入场
+ *   判题机画框  向下压入 + 斜线纹影子跟入
+ *   正文页头    标题下压；三色条从左展开（装饰，失效也无妨）
+ *   左栏 / 目录 逐条错开 38ms 从左侧推入
+ *   悬停        记录行箭头外移 + 图标反色、编号块反色、翻页整块擦黄
+ *   路由切换    正文整体轻推 10px（Layout 加 .ef-nav 类触发）
  */
 
-@keyframes ef-drop-in {
+@keyframes ef-bar-in {
   from {
-    transform: translateY(-100%);
+    transform: translateY(-8px);
   }
   to {
     transform: translateY(0);
   }
 }
 
-@keyframes ef-rise-in {
+@keyframes ef-rise {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
-@keyframes ef-wipe-in {
+@keyframes ef-push-right {
   from {
-    clip-path: inset(0 100% 0 0);
+    transform: translateX(-10px);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
   }
 }
 
-/* 命令栏：从上方落下 */
+@keyframes ef-strip {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* —— 命令栏：落下 —— */
 html.ef .ef-bar {
-  animation: ef-drop-in 260ms var(--ef-snap) both;
+  animation: ef-bar-in 240ms var(--ef-snap) both;
 }
 
-/* 首页首屏：标题 / 说明 / 按钮依次升起 */
+/* —— 首页首屏：依次入场 —— */
 html.ef .ef-hero__body > .ef-eyebrow {
-  animation: ef-rise-in 300ms var(--ef-snap) both;
+  animation: ef-rise 300ms var(--ef-snap) both;
 }
 
 html.ef .ef-hero__mark {
-  animation: ef-rise-in 340ms var(--ef-snap) 45ms both;
+  animation: ef-rise 340ms var(--ef-snap) 45ms both;
 }
 
 html.ef .ef-hero__sub,
 html.ef .ef-hero__lead {
-  animation: ef-rise-in 340ms var(--ef-snap) 100ms both;
+  animation: ef-rise 340ms var(--ef-snap) 100ms both;
 }
 
 html.ef .ef-hero__acts,
 html.ef .ef-hero__stats {
-  animation: ef-rise-in 340ms var(--ef-snap) 145ms both;
+  animation: ef-rise 320ms var(--ef-snap) 145ms both;
 }
 
-/* 判题机画框：从左擦入（= 一次「开机」） */
 html.ef .ef-hero__frame {
-  animation: ef-wipe-in 420ms var(--ef-mech) 100ms both;
+  animation: ef-rise 380ms var(--ef-snap) 100ms both;
 }
 
-/* 正文页头：标题落定 */
+/* 画框后的斜线纹影子：稍晚压入，像设备落位 */
+html.ef .ef-hero__frame::before {
+  animation: ef-rise 420ms var(--ef-snap) 160ms both;
+}
+
+/* —— 正文页头 —— */
 html.ef .ef-doc__head {
-  animation: ef-rise-in 300ms var(--ef-snap) both;
+  animation: ef-rise 280ms var(--ef-snap) both;
 }
 
-html.ef .ef-rail,
-html.ef .ef-aside {
-  animation: ef-rise-in 300ms var(--ef-snap) 45ms both;
+html.ef .ef-doc__head .ef-tristrip {
+  transform-origin: left center;
+  animation: ef-strip 320ms var(--ef-mech) 120ms both;
+}
+
+/* —— 左栏 / 目录：逐条从左侧推入（38ms 错开） —— */
+html.ef .ef-rail__item {
+  animation: ef-push-right 240ms var(--ef-snap) both;
+}
+
+html.ef .ef-rail__item:nth-child(1) { animation-delay: 60ms; }
+html.ef .ef-rail__item:nth-child(2) { animation-delay: 98ms; }
+html.ef .ef-rail__item:nth-child(3) { animation-delay: 136ms; }
+html.ef .ef-rail__item:nth-child(4) { animation-delay: 174ms; }
+html.ef .ef-rail__item:nth-child(5) { animation-delay: 212ms; }
+html.ef .ef-rail__item:nth-child(6) { animation-delay: 250ms; }
+html.ef .ef-rail__item:nth-child(n + 7) { animation-delay: 288ms; }
+
+html.ef .ef-aside__item {
+  animation: ef-push-right 220ms var(--ef-snap) both;
+}
+
+html.ef .ef-aside__item:nth-child(n + 4) {
+  animation-delay: 38ms;
+}
+
+/* —— 路由切换：正文轻推一下（Layout 里加 .ef-nav 类触发） —— */
+html.ef.ef-nav .ef-doc__head,
+html.ef.ef-nav .vp-doc,
+html.ef.ef-nav .ef-pager {
+  animation: ef-rise 220ms var(--ef-snap) both;
+}
+
+/* —— 悬停微交互 —— */
+
+/* 记录行：图标方片反色，箭头已在 home.css 里外移 */
+html.ef .ef-link-row:hover .ef-link-row__logo {
+  background: var(--ef-ink);
+}
+
+html.ef .ef-link-row:hover .ef-link-row__logo img {
+  filter: invert(1);
+}
+
+/* 左栏：非当前项悬停时编号块反色 */
+html.ef .ef-rail__item:not(.is-active):hover .ef-rail__no {
+  background: var(--ef-ink);
+  color: var(--ef-paper);
+  padding: 0 4px;
+}
+
+/* 翻页：悬停时方向标签转墨色 */
+html.ef .ef-pager__item:hover .ef-pager__dir {
+  color: var(--ef-ink);
+}
+
+/* 按钮按下：1px 下沉（机械手感，不做缩放） */
+html.ef .ef-btn:active {
+  transform: translateY(1px);
+}
+
+/* 配色色块：换色时颜色过渡，避免生硬跳变 */
+html.ef .ef-accent__dot,
+html.ef .ef-accent__sw {
+  transition: background-color 0.18s linear;
+}
+
+/* 减少动态效果：全部关闭 */
+@media (prefers-reduced-motion: reduce) {
+  html.ef .ef-bar,
+  html.ef .ef-bar *,
+  html.ef .ef-hero *,
+  html.ef .ef-doc__head,
+  html.ef .ef-doc__head *,
+  html.ef .ef-rail,
+  html.ef .ef-rail *,
+  html.ef .ef-aside,
+  html.ef .ef-aside *,
+  html.ef .vp-doc,
+  html.ef .ef-pager {
+    animation: none !important;
+    transition: none !important;
+  }
 }

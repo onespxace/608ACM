@@ -1,0 +1,142 @@
+/**
+ * 终末地主题 · 强调色预设与选择器
+ * ==================================================================
+ * 五套强调色只改变量，不改版式。默认「终末黄」与原作一致；
+ * 三色条的中间一格跟着强调色走，保证页面开始处的小彩条仍然协调。
+ */
+
+html.ef[data-ef-accent='yellow'] {
+  --ef-signal: #fffa00;
+  --ef-tri-b: #fffa00;
+}
+
+html.ef[data-ef-accent='lime'] {
+  --ef-signal: #b6f04a;
+  --ef-tri-b: #b6f04a;
+}
+
+html.ef[data-ef-accent='cyan'] {
+  --ef-signal: #5ce1e6;
+  --ef-tri-b: #5ce1e6;
+}
+
+html.ef[data-ef-accent='orange'] {
+  --ef-signal: #ff8b3d;
+  --ef-tri-b: #ff8b3d;
+}
+
+html.ef[data-ef-accent='pink'] {
+  --ef-signal: #ff5c9e;
+  --ef-tri-b: #ff5c9e;
+}
+
+/* —— 选择器 —— */
+.ef-accent {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ef-accent__btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: #242424;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  transition: background-color 0.14s linear;
+}
+
+.ef-accent__btn:hover,
+.ef-accent__btn[aria-expanded='true'] {
+  background: #333333;
+}
+
+.ef-accent__dot {
+  width: 12px;
+  height: 12px;
+  background: var(--ef-signal);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+/* 面板：纸色，顶部一道强调色 */
+.ef-accent__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 120;
+  width: 196px;
+  padding: 8px;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-rule);
+  border-top: 2px solid var(--ef-signal);
+  animation: ef-bar-in 160ms var(--ef-snap) both;
+}
+
+.ef-accent__head {
+  margin: 0 0 6px;
+  padding: 0 4px;
+  font-family: var(--ef-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-accent__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ef-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s linear;
+}
+
+.ef-accent__option:hover {
+  background: var(--ef-chip);
+}
+
+.ef-accent__option.is-active {
+  background: var(--ef-signal);
+}
+
+.ef-accent__sw {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.ef-accent__name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ef-accent__en {
+  margin-left: auto;
+  font-family: var(--ef-font-ui);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ef-ink-3);
+}
+
+.ef-accent__option.is-active .ef-accent__en {
+  color: var(--ef-ink-2);
+}
+
+/* 窄屏：色块按钮与开关并排，面板贴右 */
+@media (max-width: 1023px) {
+  .ef-accent__panel {
+    width: 176px;
+  }
+}
