@@ -472,6 +472,10 @@ html:has(.VPHome) .hm-progress {
   background-image: url('/icons/entry-linho.png');
 }
 
+.hm-entry li > a[href*="myql.eu.org"]::before {
+  background-image: url('/icons/entry-myql.png');
+}
+
 .hm-entry li > a[href*="elysium-stack.cn"]::before {
   background-image: url('/icons/entry-elysium.ico');
 }
